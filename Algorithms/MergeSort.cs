@@ -2,6 +2,7 @@ using ERCheckIn.Models;
 
 namespace ERCheckIn.Algorithms;
 
+// O(n log n)
 public class MergeSort
 {
     // Sort the entire array.
