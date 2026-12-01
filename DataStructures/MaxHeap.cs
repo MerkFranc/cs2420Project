@@ -44,6 +44,31 @@ public class MaxHeap
         BubbleUp(heap.Count - 1);
     }
 
+    // Remove a specific patient by ID
+    // O(n)
+    public bool Remove(string id)
+    {
+        for (int i = 0; i < heap.Count; i++)
+        {
+            if (heap[i].Id == id)
+            {
+                Swap(i, heap.Count - 1);
+                heap.RemoveAt(heap.Count - 1);
+
+                if (i < heap.Count)
+                {
+                    if (i > 0 && HigherPriority(heap[i], heap[Parent(i)]))
+                        BubbleUp(i);
+                    else
+                        SinkDown(i);
+                }
+                
+                return true;
+            }
+        }
+
+        return false;
+    }
     private void BubbleUp(int index)
     {
         while (index > 0 && HigherPriority(heap[index], heap[Parent(index)]))
