@@ -1,5 +1,4 @@
 // Shared between Queue and Stack  
-using System.Diagnostics.CodeAnalysis;
 
 namespace ERCheckIn.DataStructures;
 

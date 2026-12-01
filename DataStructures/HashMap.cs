@@ -1,8 +1,7 @@
 // Adian
 using System;
-using ERCheckIn.DataStructures;
 using System.Collections.Generic;
-
+namespace ERCheckIn.DataStructures;
 public class HashMap<T>
 {
     private readonly int size = 7;

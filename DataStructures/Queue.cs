@@ -1,6 +1,8 @@
 // Adian
 using System;
-using ERCheckIn.DataStructures;
+namespace ERCheckIn.DataStructures;
+
+
 
 public class CheckInQueue<T>
 {
