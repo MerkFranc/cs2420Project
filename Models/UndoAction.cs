@@ -12,6 +12,4 @@ public class UndoAction
         Patient = patient;
         PreviousPriority = patient.Priority;
     }
-
-    
 }
