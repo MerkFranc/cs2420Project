@@ -1,11 +1,11 @@
 // Francisco
 namespace ERCheckIn.DataStructures;
-public class Stack<T>
+public class UndoStack<T>
 {
     private Node<T>? top;
     private int height;
 
-    public Stack()
+    public UndoStack()
     {   
         top = null;
         height = 0;   

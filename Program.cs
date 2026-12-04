@@ -1,10 +1,13 @@
-﻿namespace ERCheckIn;
+﻿using ERCheckIn.Services;
+
+namespace ERCheckIn;
 // Main menu and user input
 class Program
 {
     static void Main(string[] args)
     {
         bool running = true;
+        ERSystem erSystem = new ERSystem();
 
         while (running)
         {
@@ -14,8 +17,8 @@ class Program
             switch (choice)
             {
                 case "1":
-                    Console.WriteLine("Check in");
-                    break;
+                    erSystem.CheckIn();
+                        break;
                 case "2":
                     Console.WriteLine("Assign priority");
                     break;
