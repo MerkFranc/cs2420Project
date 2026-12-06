@@ -13,6 +13,8 @@ class Program
         {
             ShowMenu();
             string? choice = Console.ReadLine();
+            if (choice is null)
+                break;
 
             switch (choice)
             {

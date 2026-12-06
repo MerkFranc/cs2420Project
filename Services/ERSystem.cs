@@ -16,21 +16,41 @@ public class ERSystem
     public void CheckIn()
     {
         Console.WriteLine("Patient Name: ");
-        string name = Console.ReadLine() ?? "";
+        string? name = Console.ReadLine();
+        if (name is null)
+            return;
+
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            Console.WriteLine("Patient name is required.");
+            return;
+        }
 
         Console.WriteLine("Patient Age: ");
-        if (!int.TryParse(Console.ReadLine(), out int age) || age < 0)
+        string? ageInput = Console.ReadLine();
+        if (ageInput is null)
+            return;
+
+        if (!int.TryParse(ageInput, out int age) || age < 0)
         {
             Console.WriteLine("Invalid age.");
             return;
         }
         
         Console.WriteLine("Patient Symptom: ");
-        string symptom = Console.ReadLine() ?? "";
+        string? symptom = Console.ReadLine();
+        if (symptom is null)
+            return;
+
+        if (string.IsNullOrWhiteSpace(symptom))
+        {
+            Console.WriteLine("Patient symptom is required.");
+            return;
+        }
 
         string id = $"P{nextPatientId}";
 
-        Patient patient = new Patient(id, name, age, symptom, currentTime);
+        Patient patient = new Patient(id, name, age, symptom, currentTime, nextPatientId);
 
         nurseQueue.Enqueue(patient);
         patients.Set(id, patient);
