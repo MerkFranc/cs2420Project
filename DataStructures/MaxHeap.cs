@@ -35,7 +35,10 @@ public class MaxHeap
         if (a.Priority != b.Priority)
             return a.Priority > b.Priority;
 
-        return a.CheckInTime < b.CheckInTime;
+        if (a.CheckInTime != b.CheckInTime)
+            return a.CheckInTime < b.CheckInTime;
+
+        return a.CheckInSequence < b.CheckInSequence;
     }
 
     public void Insert(Patient patient)
