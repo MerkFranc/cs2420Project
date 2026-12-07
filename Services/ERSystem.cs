@@ -127,6 +127,7 @@ public class ERSystem
         Console.WriteLine("No actions to undo.");
     }
 
+    // O(n log n)
     public void DailyReport()
     {
         List<string> keys = patients.Keys();
@@ -138,20 +139,17 @@ public class ERSystem
         }
 
         Patient[] report = new Patient[keys.Count];
-        int totalWait = 0;
 
-        // Retrieve patients and calculate waiting time.
+        // Seen patients keep their final wait. Everyone else gets their
+        // wait so far, so the whole list can be sorted on one field.
         for (int i = 0; i < keys.Count; i++)
         {
             Patient patient = patients.Get(keys[i]);
 
             if (patient.Status != PatientStatus.Seen)
-            {
                 patient.WaitMinutes = currentTime - patient.CheckInTime;
-            }
 
             report[i] = patient;
-            totalWait += patient.WaitMinutes;
         }
 
         // Sort patients by waiting time.
@@ -165,14 +163,41 @@ public class ERSystem
             $"{patient.Status} | {patient.WaitMinutes} minutes");
         }
 
-        double averageWait = (double)totalWait / report.Length;
-        Patient longestWait = report[report.Length - 1];
+        // The report is sorted, so the last patient found in each
+        // group has that group's longest wait.
+        int seenCount = 0;
+        int totalSeenWait = 0;
+        Patient? longestSeen = null;
+        Patient? longestWaiting = null;
+
+        foreach (Patient patient in report)
+        {
+            if (patient.Status == PatientStatus.Seen)
+            {
+                seenCount++;
+                totalSeenWait += patient.WaitMinutes;
+                longestSeen = patient;
+            }
+            else
+            {
+                longestWaiting = patient;
+            }
+        }
 
         Console.WriteLine("\n=== Summary ===");
         Console.WriteLine($"Total patients: {report.Length}");
-        Console.WriteLine($"Average wait: {averageWait:F2} minutes");
-        Console.WriteLine($"Longest wait: {longestWait.WaitMinutes} minutes");
-        Console.WriteLine($"Longest waiting patient: {longestWait.Name}");
+        Console.WriteLine($"Seen: {seenCount}");
 
+        if (longestSeen != null)
+        {
+            double averageWait = (double)totalSeenWait / seenCount;
+            Console.WriteLine($"Average wait (seen): {averageWait:F2} minutes");
+            Console.WriteLine($"Longest wait (seen): {longestSeen.WaitMinutes} minutes ({longestSeen.Name})");
+        }
+
+        Console.WriteLine($"Still waiting: {report.Length - seenCount}");
+
+        if (longestWaiting != null)
+            Console.WriteLine($"Longest current wait: {longestWaiting.WaitMinutes} minutes ({longestWaiting.Name})");
     }
 }
