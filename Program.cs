@@ -40,7 +40,7 @@ class Program
                     Console.WriteLine("Advance clock");
                     break;
                 case "8":
-                    Console.WriteLine("Daily report");
+                    erSystem.DailyReport();
                     break;
                 case "0":
                     running = false;
