@@ -82,4 +82,39 @@ public class ERSystem
         Console.WriteLine($"Symptom: {patient.Symptom}");
         Console.WriteLine($"Wait time: {patient.WaitMinutes} minutes");
     }
+
+    public void Undo()
+    {
+        // Skip actions involving patients already seen
+        while (!undoStack.IsEmpty())
+        {
+            Node<UndoAction>? node = undoStack.Pop();
+
+            if (node == null)
+                return;
+            
+            UndoAction action = node.Value;
+            Patient patient = action.Patient;
+
+            if (patient.Status == PatientStatus.Seen)
+                continue;
+            
+            switch (action.ActionType)
+            {
+                case UndoActionType.CheckIn:
+                    nurseQueue.RemoveLast();
+                    patients.Remove(patient.Id);
+                    Console.WriteLine($"Check-in undone for {patient.Id}.");
+                    return;
+                case UndoActionType.AssignPriority:
+                    doctorHeap.Remove(patient.Id);
+                    patient.Priority = action.PreviousPriority;
+                    patient.Status = PatientStatus.WaitingForDoctor;
+                    nurseQueue.AddToFront(patient);
+                    Console.WriteLine($"Priority assignment undone for {patient.Id}.");
+                    return;
+            }
+        }
+        Console.WriteLine("No actions to undo.");
+    }
 }
