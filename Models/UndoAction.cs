@@ -2,11 +2,11 @@ namespace ERCheckIn.Models;
 
 public class UndoAction
 {
-    public string ActionType;
+    public UndoActionType ActionType;
     public Patient Patient;
     public int PreviousPriority;
 
-    public UndoAction(string actionType, Patient patient)
+    public UndoAction(UndoActionType actionType, Patient patient)
     {
         ActionType = actionType;
         Patient = patient;
