@@ -34,7 +34,7 @@ public class ERSystem
 
         nurseQueue.Enqueue(patient);
         patients.Set(id, patient);
-        undoStack.Push(new UndoAction("CheckIn", patient));
+        undoStack.Push(new UndoAction(UndoActionType.CheckIn, patient));
 
         nextPatientId++;
 
