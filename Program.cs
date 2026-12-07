@@ -20,7 +20,7 @@ class Program
             {
                 case "1":
                     erSystem.CheckIn();
-                        break;
+                    break;
                 case "2":
                     Console.WriteLine("Assign priority");
                     break;

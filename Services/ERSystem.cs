@@ -15,7 +15,7 @@ public class ERSystem
 
     public void CheckIn()
     {
-        Console.WriteLine("Patient Name: ");
+        Console.Write("Patient name: ");
         string? name = Console.ReadLine();
         if (name is null)
             return;
@@ -26,7 +26,7 @@ public class ERSystem
             return;
         }
 
-        Console.WriteLine("Patient Age: ");
+        Console.Write("Patient age: ");
         string? ageInput = Console.ReadLine();
         if (ageInput is null)
             return;
@@ -37,7 +37,7 @@ public class ERSystem
             return;
         }
         
-        Console.WriteLine("Patient Symptom: ");
+        Console.Write("Patient symptom: ");
         string? symptom = Console.ReadLine();
         if (symptom is null)
             return;
@@ -58,7 +58,7 @@ public class ERSystem
 
         nextPatientId++;
 
-        Console.WriteLine($"Patient {id} checked in succesfully");
+        Console.WriteLine($"Patient {id} checked in successfully.");
     }
 
     // Pops the last action and reverses it
