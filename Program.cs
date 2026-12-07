@@ -25,7 +25,7 @@ class Program
                     Console.WriteLine("Assign priority");
                     break;
                 case "3":
-                    Console.WriteLine("Call next patient");
+                    erSystem.CallNextPatient();
                     break;
                 case "4":
                     Console.WriteLine("Find patient");
