@@ -59,7 +59,7 @@ public class ERSystem
 
         nextPatientId++;
 
-        Console.WriteLine($"Patient {id} checked in succesfully");
+        Console.WriteLine($"Patient {id} checked in successfully.");
     }
 
     // O(log n)
@@ -98,11 +98,19 @@ public class ERSystem
             Patient patient = action.Patient;
 
             if (patient.Status == PatientStatus.Seen)
+            {
+                Console.WriteLine($"Skipped {action.ActionType} for {patient.Id} (already seen).");
                 continue;
+            }
 
             switch (action.ActionType)
             {
                 case UndoActionType.CheckIn:
+                    if (nurseQueue.PeekLast()?.Value != patient)
+                    {
+                        Console.WriteLine($"Cannot undo check-in for {patient.Id}: patient is no longer last in line.");
+                        return;
+                    }
                     nurseQueue.RemoveLast();
                     patients.Remove(patient.Id);
                     Console.WriteLine($"Check-in undone for {patient.Id}.");
@@ -110,7 +118,7 @@ public class ERSystem
                 case UndoActionType.AssignPriority:
                     doctorHeap.Remove(patient.Id);
                     patient.Priority = action.PreviousPriority;
-                    patient.Status = PatientStatus.WaitingForDoctor;
+                    patient.Status = PatientStatus.WaitingForNurse;
                     nurseQueue.AddToFront(patient);
                     Console.WriteLine($"Priority assignment undone for {patient.Id}.");
                     return;

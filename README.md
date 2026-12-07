@@ -16,10 +16,10 @@
 
 |   Structure   |   Purpose                 |   Big O           |
 |   ---         |   ---                     |   ---             |
-|   Queue       |   Nurse waitiing line     |   O(1)            |
+|   Queue       |   Nurse waiting line      |   O(1)            |
 |   Max Heap    |   Patient prioritization  |   O(log n)        |
 |   Hash Map    |   Patient lookup          |   O(1) average    |
-|   Stack       |   Undo actoins            |   O(1)*           |
+|   Stack       |   Undo actions            |   O(1)*           |
 |   Merge Sort  |   Daily report            |   O(n log n)      |
 
 ## Project architecture
@@ -40,9 +40,9 @@ ERCheckIn/
 └── README.md
 
 ## Development outline
-1. Patient clas, menu, shared interfaces
+1. Patient class, menu, shared interfaces
 2. Implement and test each structure
 3. Connect structures to menu operations
-4. edge cases, undo, priorityu ties
+4. Edge cases, undo, priority ties
 5. README, testing, presentation
 

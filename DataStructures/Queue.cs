@@ -86,6 +86,13 @@ public class CheckInQueue<T>
         length++;
     }
 
+    // Returns last node without removing it, null for empty queue
+    // O(1)
+    public Node<T>? PeekLast()
+    {
+        return last;
+    }
+
     // Remove last node and return
     // O(n)
     public Node<T>? RemoveLast()
