@@ -61,4 +61,25 @@ public class ERSystem
         Console.WriteLine($"Patient {id} checked in succesfully");
     }
 
+    // O(log n)
+    public void CallNextPatient()
+    {
+        Patient? patient = doctorHeap.RemoveMax();
+
+        if (patient == null)
+        {
+            Console.WriteLine("No patients waiting for doctor.");
+            return;
+        }
+
+        patient.WaitMinutes = currentTime - patient.CheckInTime;
+        patient.Status = PatientStatus.Seen;
+
+        Console.WriteLine("\nCalling next patient:");
+        Console.WriteLine($"ID: {patient.Id}");
+        Console.WriteLine($"Name: {patient.Name}");
+        Console.WriteLine($"Priority: {patient.Priority}");
+        Console.WriteLine($"Symptom: {patient.Symptom}");
+        Console.WriteLine($"Wait time: {patient.WaitMinutes} minutes");
+    }
 }
