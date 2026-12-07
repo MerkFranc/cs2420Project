@@ -1,5 +1,6 @@
 using ERCheckIn.Models;
 using ERCheckIn.DataStructures;
+using ERCheckIn.Algorithms;
 
 namespace ERCheckIn.Services;
 
@@ -36,7 +37,7 @@ public class ERSystem
             Console.WriteLine("Invalid age.");
             return;
         }
-        
+
         Console.WriteLine("Patient Symptom: ");
         string? symptom = Console.ReadLine();
         if (symptom is null)
@@ -92,13 +93,13 @@ public class ERSystem
 
             if (node == null)
                 return;
-            
+
             UndoAction action = node.Value;
             Patient patient = action.Patient;
 
             if (patient.Status == PatientStatus.Seen)
                 continue;
-            
+
             switch (action.ActionType)
             {
                 case UndoActionType.CheckIn:
@@ -116,5 +117,54 @@ public class ERSystem
             }
         }
         Console.WriteLine("No actions to undo.");
+    }
+
+    public void DailyReport()
+    {
+        List<string> keys = patients.Keys();
+
+        if (keys.Count == 0)
+        {
+            Console.WriteLine("No patients to report.");
+            return;
+        }
+
+        Patient[] report = new Patient[keys.Count];
+        int totalWait = 0;
+
+        // Retrieve patients and calculate waiting time.
+        for (int i = 0; i < keys.Count; i++)
+        {
+            Patient patient = patients.Get(keys[i]);
+
+            if (patient.Status != PatientStatus.Seen)
+            {
+                patient.WaitMinutes = currentTime - patient.CheckInTime;
+            }
+
+            report[i] = patient;
+            totalWait += patient.WaitMinutes;
+        }
+
+        // Sort patients by waiting time.
+        MergeSort.Sort(report);
+
+        Console.WriteLine("\n=== Daily Report ===");
+
+        foreach (Patient patient in report)
+        {
+            Console.WriteLine($"{patient.Id} | {patient.Name} | " +
+            $"{patient.Status} | {patient.WaitMinutes} minutes");
+        }
+
+        double averageWait = (double)totalWait / report.Length;
+        Patient longestWait = report[report.Length - 1];
+
+        Console.WriteLine("\n=== Summary ===");
+        Console.WriteLine($"Total patients: {report.Length}");
+        Console.WriteLine($"Average wait: {averageWait:F2} minutes");
+        Console.WriteLine($"Longest wait: {longestWait.WaitMinutes} minutes");
+        Console.WriteLine($"Longest waiting patient: {longestWait.Name}");
+
     }
 }
