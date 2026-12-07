@@ -54,11 +54,48 @@ public class ERSystem
 
         nurseQueue.Enqueue(patient);
         patients.Set(id, patient);
-        undoStack.Push(new UndoAction("CheckIn", patient));
+        undoStack.Push(new UndoAction(UndoActionType.CheckIn, patient));
 
         nextPatientId++;
 
         Console.WriteLine($"Patient {id} checked in succesfully");
+    }
+
+    // Pops the last action and reverses it
+    // Pop is O(1); reversing is O(n) for CheckIn (RemoveLast) and AssignPriority (heap Remove), O(log n) for CallNext
+    public void Undo()
+    {
+        Node<UndoAction>? node = undoStack.Pop();
+        if (node is null)
+        {
+            Console.WriteLine("Nothing to undo.");
+            return;
+        }
+
+        UndoAction action = node.Value;
+        Patient patient = action.Patient;
+
+        switch (action.ActionType)
+        {
+            case UndoActionType.CheckIn:
+                nurseQueue.RemoveLast();
+                patients.Remove(patient.Id);
+                break;
+
+            case UndoActionType.AssignPriority:
+                doctorHeap.Remove(patient.Id);
+                nurseQueue.AddToFront(patient);
+                break;
+
+            case UndoActionType.CallNext:
+                doctorHeap.Insert(patient);
+                break;
+        }
+
+        patient.Priority = action.PreviousPriority;
+        patient.Status = action.PreviousStatus;
+
+        Console.WriteLine($"Undid {action.ActionType} for {patient.Id}.");
     }
 
 }

@@ -34,7 +34,7 @@ class Program
                     Console.WriteLine("Show waiting");
                     break;
                 case "6":
-                    Console.WriteLine("Undo");
+                    erSystem.Undo();
                     break;
                 case "7":
                     Console.WriteLine("Advance clock");

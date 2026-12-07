@@ -10,7 +10,7 @@ public class Patient
     public int CheckInTime;
     public int CheckInSequence { get; }
     public int WaitMinutes;
-    public string Status;
+    public PatientStatus Status;
 
     public Patient(string id, string name, int age, string symptom, int checkInTime, int checkInSequence = 0)
     {
@@ -23,11 +23,11 @@ public class Patient
 
         Priority = 0;
         WaitMinutes = 0;
-        Status = "Waiting for nurse";
+        Status = PatientStatus.WaitingForNurse;
     }
 
     public override string ToString()
     {
-        return $"{Id} | {Name} | {Status}";
+        return $"{Id} | {Name} | {Status.ToDisplayString()}";
     }
 }
