@@ -1,6 +1,8 @@
 using ERCheckIn.Models;
 using ERCheckIn.DataStructures;
 using ERCheckIn.Algorithms;
+using System.Linq.Expressions;
+using System.Security.AccessControl;
 
 namespace ERCheckIn.Services;
 
@@ -10,10 +12,10 @@ public class ERSystem
     private MaxHeap doctorHeap = new();
     private HashMap<Patient> patients = new();
     private UndoStack<UndoAction> undoStack = new();
-
     private int currentTime = 0;
     private int nextPatientId = 101;
 
+    // Francisco Methods
     public void CheckIn()
     {
         Console.WriteLine("Patient Name: ");
@@ -199,5 +201,123 @@ public class ERSystem
 
         if (longestWaiting != null)
             Console.WriteLine($"Longest current wait: {longestWaiting.WaitMinutes} minutes ({longestWaiting.Name})");
+    }
+
+    // Adian Methods
+    // O(log n)
+    public void AssingPriority()
+    {
+        if (nurseQueue.GetLength() == 0)
+        {
+            Console.WriteLine("There are no patients waiting for the nurse.");
+            return;
+        }
+
+        Console.WriteLine("Enter priority 1-5: ");
+        string? input = Console.ReadLine();
+
+        if (!int.TryParse(input, out int priority) || priority < 1 || priority > 5)
+        {
+            Console.WriteLine("Invalid Priority");
+            return;
+        }
+
+        Patient patient = nurseQueue.Dequeue()!.Value;
+
+        undoStack.Push(new UndoAction(UndoActionType.AssignPriority, patient));
+
+        patient.Priority = priority;
+        patient.Status = PatientStatus.WaitingForDoctor;
+
+        doctorHeap.Insert(patient);
+
+        Console.WriteLine($"{patient.Name} assigned priority {priority}.");
+    }
+
+    // O(1) Average, O(n) worst case
+    public void FindPatient()
+    {
+        Console.WriteLine("Enter patient ID: ");
+        string? id = Console.ReadLine();
+
+        if (string.IsNullOrEmpty(id))
+        {
+            return;
+        }
+
+        try
+        {
+            Patient patient = patients.Get(id.Trim().ToUpper());
+
+            Console.WriteLine($"ID: {patient.Id}");
+            Console.WriteLine($"Name: {patient.Name}");
+            Console.WriteLine($"Age: {patient.Age}");
+            Console.WriteLine($"Symptom: {patient.Symptom}");
+            Console.WriteLine($"Priority: {patient.Priority}");
+            Console.WriteLine($"Statis: {patient.Status}");
+
+            if (patient.Status == PatientStatus.Seen)
+            {
+                Console.WriteLine($"Wait: {patient.WaitMinutes} minutes");
+            }
+            else
+            {
+                Console.WriteLine($"Wait: {currentTime - patient.CheckInTime} minutes");
+            }
+        }
+        catch (KeyNotFoundException)
+        {
+            Console.WriteLine("Patient not found.");
+        }
+    }
+
+    // O(n log n) average
+    public void ShowWaiting()
+    {
+        Console.WriteLine("\nWaiting for Nurse: ");
+        nurseQueue.PrintQueue();
+
+        Console.WriteLine("\nWaiting for Doctor: ");
+
+        MaxHeap tempHeap = new();
+
+        foreach (string id in patients.Keys())
+        {
+            Patient patient = patients.Get(id);
+
+            if (patient.Status == PatientStatus.WaitingForDoctor)
+            {
+                tempHeap.Insert(patient);
+            }
+        }
+
+        while (!tempHeap.IsEmpty())
+        {
+            Patient patient = tempHeap.RemoveMax()!;
+
+            Console.WriteLine($"{patient.Id} | {patient.Name} | {patient.Priority}");
+        }
+    } 
+
+    // O(1)
+    public void AdvanceClock()
+    {
+        Console.WriteLine("Enter minutes to advance: ");
+
+        if (!int.TryParse(Console.ReadLine(), out int minutes) || minutes <= 0)
+        {
+            Console.WriteLine("Invalid number of minutes.");
+            return;
+        }
+
+        if (minutes > int.MaxValue - currentTime)
+        {
+            Console.WriteLine("Time limit exceeded.");
+            return;
+        }
+
+        currentTime += minutes;
+
+        Console.WriteLine($"Current time: {currentTime} minutes");
     }
 }
