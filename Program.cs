@@ -22,22 +22,22 @@ class Program
                     erSystem.CheckIn();
                         break;
                 case "2":
-                    Console.WriteLine("Assign priority");
+                    erSystem.AssingPriority();
                     break;
                 case "3":
                     erSystem.CallNextPatient();
                     break;
                 case "4":
-                    Console.WriteLine("Find patient");
+                    erSystem.FindPatient();
                     break;
                 case "5":
-                    Console.WriteLine("Show waiting");
+                    erSystem.ShowWaiting();
                     break;
                 case "6":
                     erSystem.Undo();
                     break;
                 case "7":
-                    Console.WriteLine("Advance clock");
+                    erSystem.AdvanceClock();
                     break;
                 case "8":
                     erSystem.DailyReport();
