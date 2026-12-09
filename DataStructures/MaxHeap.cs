@@ -125,6 +125,16 @@ public class MaxHeap
         return IsEmpty() ? null : heap[0];
     }
 
+    // Returns a separate heap with the same patients, so it can be
+    // emptied for printing without touching this one
+    // O(n)
+    public MaxHeap Copy()
+    {
+        MaxHeap copy = new MaxHeap();
+        copy.heap = new List<Patient>(heap);
+        return copy;
+    }
+
     public bool IsEmpty()
     {
         return heap.Count == 0;

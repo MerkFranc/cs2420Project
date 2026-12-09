@@ -20,9 +20,9 @@ class Program
             {
                 case "1":
                     erSystem.CheckIn();
-                        break;
+                    break;
                 case "2":
-                    erSystem.AssingPriority();
+                    erSystem.AssignPriority();
                     break;
                 case "3":
                     erSystem.CallNextPatient();

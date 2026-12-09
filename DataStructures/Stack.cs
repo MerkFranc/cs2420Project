@@ -22,26 +22,26 @@ public class UndoStack<T>
         height++;
     }
 
-    // Remove and return the top node
+    // Remove and return the top value, throws for empty stack
     // O(1)
-    public Node<T>? Pop()
+    public T Pop()
     {
         if (top == null)
-            return null;
+            throw new InvalidOperationException("Stack is empty.");
 
         Node<T> temp = top;
         top = top.Next;
         temp.Next = null;
         height--;
 
-        return temp;
+        return temp.Value;
     }
 
-    // Return the top node without removing it
+    // Return the top value without removing it, default (null) for empty stack
     // O(1)
-    public Node<T>? Peek()
+    public T? Peek()
     {
-        return top;
+        return top == null ? default : top.Value;
     }
 
     // O(1)

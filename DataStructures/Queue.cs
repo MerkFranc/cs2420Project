@@ -1,8 +1,5 @@
 // Adian
-using System;
 namespace ERCheckIn.DataStructures;
-
-
 
 public class CheckInQueue<T>
 {
@@ -36,13 +33,20 @@ public class CheckInQueue<T>
         length++;
     }
 
-    // Removes and returns first node, null for empty queue
+    // Returns first value without removing it, default (null) for empty queue
     // O(1)
-    public Node<T>? Dequeue()
+    public T? Peek()
+    {
+        return first == null ? default : first.Value;
+    }
+
+    // Removes and returns first value, throws for empty queue
+    // O(1)
+    public T Dequeue()
     {
         if (first == null)
         {
-            return null;
+            throw new InvalidOperationException("Queue is empty.");
         }
 
         Node<T> removed = first;
@@ -55,7 +59,7 @@ public class CheckInQueue<T>
         }
 
         length--;
-        return removed;
+        return removed.Value;
     }
 
     // Prints each value front to back
@@ -86,16 +90,16 @@ public class CheckInQueue<T>
         length++;
     }
 
-    // Returns last node without removing it, null for empty queue
+    // Returns last value without removing it, default (null) for empty queue
     // O(1)
-    public Node<T>? PeekLast()
+    public T? PeekLast()
     {
-        return last;
+        return last == null ? default : last.Value;
     }
 
-    // Remove last node and return
+    // Removes and returns last value, throws for empty queue
     // O(n)
-    public Node<T>? RemoveLast()
+    public T RemoveLast()
     {
         if (first == null || first == last)
         {
@@ -108,10 +112,10 @@ public class CheckInQueue<T>
             current = current.Next;
         }
 
-        Node<T>? removed = last;
+        Node<T> removed = last!;
         current.Next = null;
         last = current;
         length--;
-        return removed;
+        return removed.Value;
     }
 }
