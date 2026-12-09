@@ -1,8 +1,6 @@
 using ERCheckIn.Models;
 using ERCheckIn.DataStructures;
 using ERCheckIn.Algorithms;
-using System.Linq.Expressions;
-using System.Security.AccessControl;
 
 namespace ERCheckIn.Services;
 
@@ -18,7 +16,7 @@ public class ERSystem
     // Francisco Methods
     public void CheckIn()
     {
-        Console.WriteLine("Patient Name: ");
+        Console.Write("Name: ");
         string? name = Console.ReadLine();
         if (name is null)
             return;
@@ -29,7 +27,7 @@ public class ERSystem
             return;
         }
 
-        Console.WriteLine("Patient Age: ");
+        Console.Write("Age: ");
         string? ageInput = Console.ReadLine();
         if (ageInput is null)
             return;
@@ -40,7 +38,7 @@ public class ERSystem
             return;
         }
 
-        Console.WriteLine("Patient Symptom: ");
+        Console.Write("Symptom: ");
         string? symptom = Console.ReadLine();
         if (symptom is null)
             return;
@@ -91,12 +89,7 @@ public class ERSystem
         // Skip actions involving patients already seen
         while (!undoStack.IsEmpty())
         {
-            Node<UndoAction>? node = undoStack.Pop();
-
-            if (node == null)
-                return;
-
-            UndoAction action = node.Value;
+            UndoAction action = undoStack.Pop();
             Patient patient = action.Patient;
 
             if (patient.Status == PatientStatus.Seen)
@@ -108,7 +101,7 @@ public class ERSystem
             switch (action.ActionType)
             {
                 case UndoActionType.CheckIn:
-                    if (nurseQueue.PeekLast()?.Value != patient)
+                    if (nurseQueue.PeekLast() != patient)
                     {
                         Console.WriteLine($"Cannot undo check-in for {patient.Id}: patient is no longer last in line.");
                         return;
@@ -205,24 +198,28 @@ public class ERSystem
 
     // Adian Methods
     // O(log n)
-    public void AssingPriority()
+    public void AssignPriority()
     {
-        if (nurseQueue.GetLength() == 0)
+        Patient? next = nurseQueue.Peek();
+
+        if (next == null)
         {
             Console.WriteLine("There are no patients waiting for the nurse.");
             return;
         }
 
-        Console.WriteLine("Enter priority 1-5: ");
+        Console.WriteLine($"Next patient: {next.Id} {next.Name} ({next.Symptom})");
+        Console.Write("Priority 1-5 (5 = most urgent): ");
         string? input = Console.ReadLine();
 
+        // On bad input the patient stays at the front of the line
         if (!int.TryParse(input, out int priority) || priority < 1 || priority > 5)
         {
-            Console.WriteLine("Invalid Priority");
+            Console.WriteLine("Invalid priority. Enter a number from 1 to 5.");
             return;
         }
 
-        Patient patient = nurseQueue.Dequeue()!.Value;
+        Patient patient = nurseQueue.Dequeue();
 
         undoStack.Push(new UndoAction(UndoActionType.AssignPriority, patient));
 
@@ -231,13 +228,13 @@ public class ERSystem
 
         doctorHeap.Insert(patient);
 
-        Console.WriteLine($"{patient.Name} assigned priority {priority}.");
+        Console.WriteLine($"{patient.Id} is now waiting for a doctor (priority {priority}).");
     }
 
     // O(1) Average, O(n) worst case
     public void FindPatient()
     {
-        Console.WriteLine("Enter patient ID: ");
+        Console.Write("Patient ID: ");
         string? id = Console.ReadLine();
 
         if (string.IsNullOrEmpty(id))
@@ -254,7 +251,7 @@ public class ERSystem
             Console.WriteLine($"Age: {patient.Age}");
             Console.WriteLine($"Symptom: {patient.Symptom}");
             Console.WriteLine($"Priority: {patient.Priority}");
-            Console.WriteLine($"Statis: {patient.Status}");
+            Console.WriteLine($"Status: {patient.Status}");
 
             if (patient.Status == PatientStatus.Seen)
             {
@@ -271,25 +268,21 @@ public class ERSystem
         }
     }
 
-    // O(n log n) average
+    // O(n log n): copy the doctor's heap, then empty the copy in priority order
     public void ShowWaiting()
     {
         Console.WriteLine("\nWaiting for Nurse: ");
-        nurseQueue.PrintQueue();
+        if (nurseQueue.GetLength() == 0)
+            Console.WriteLine("(none)");
+        else
+            nurseQueue.PrintQueue();
 
         Console.WriteLine("\nWaiting for Doctor: ");
 
-        MaxHeap tempHeap = new();
+        MaxHeap tempHeap = doctorHeap.Copy();
 
-        foreach (string id in patients.Keys())
-        {
-            Patient patient = patients.Get(id);
-
-            if (patient.Status == PatientStatus.WaitingForDoctor)
-            {
-                tempHeap.Insert(patient);
-            }
-        }
+        if (tempHeap.IsEmpty())
+            Console.WriteLine("(none)");
 
         while (!tempHeap.IsEmpty())
         {
@@ -302,7 +295,7 @@ public class ERSystem
     // O(1)
     public void AdvanceClock()
     {
-        Console.WriteLine("Enter minutes to advance: ");
+        Console.Write("Minutes to move forward: ");
 
         if (!int.TryParse(Console.ReadLine(), out int minutes) || minutes <= 0)
         {
