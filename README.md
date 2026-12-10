@@ -1,48 +1,65 @@
 # CS2420 Group Project: Build a Real Program with Data Structures
 
-**Final Submission and Presentation**: Monday, December 7
-**Topic**: Hospital ER Check-In
+## Program:
 
-## Main outline
+### GitHub Repo Link: https://github.com/MerkFranc/cs2420Project.git
 
-1. Patient check-in
-2. Nurse waiting line (Queue)
-3. Assign priority (1-5)
-4. Doctor waiting list (Max Heap)
-5. Patient seen
-6. Daily report (Merge Sort)
+### Topic
 
-## Data structure outline
+Hospital ER Check-In
 
-|   Structure   |   Purpose                 |   Big O           |
-|   ---         |   ---                     |   ---             |
-|   Queue       |   Nurse waiting line      |   O(1)            |
-|   Max Heap    |   Patient prioritization  |   O(log n)        |
-|   Hash Map    |   Patient lookup          |   O(1) average    |
-|   Stack       |   Undo actions            |   O(1)*           |
-|   Merge Sort  |   Daily report            |   O(n log n)      |
+### What it does
+
+This program simulates how patients move through a hospital emergency room. Patients check in and wait for a nurse to assign them an urgency score from 1 to 5. The program then calls the most urgent patient to see the doctor first. Users can also look up patients, view waiting lists, undo actions, and generate a daily report.
+
+### Main structures
+
+Queue, max heap, hash map, stack, merge sort
+
+## Group Members:
+
+### Francisco:
+
+**Data Structures**: 
+- Max Heap (Patient priority)
+- Undo Stack (Undo actions)
+**Services**:
+- CheckIn()
+- CallNextPatient()
+- Undo()
+- Daily Report()
+
+### Adian
+
+**Data Structures**:
+- Hash Map (Patient lookup)
+- Queue (Nurse waiting line)
+**Services**:
+- AssignPriority()
+- FindPatient()
+- ShowWaiting()
+- AdvanceClock()
 
 ## Project architecture
 ERCheckIn/
-├── Program.cs (menu, input/output)
+├── Program.cs (Main menu, calls the ERSystems methods for each option)
 ├── Models/
-│   ├── Patient.cs
-│   └── UndoAction.cs
+│   ├── Patient.cs (Defines patient)
+│   ├── PatientStatus.cs (The stages a patient can be in)
+│   ├── UndoAction.cs   (Records actions taken so we can undo)
+│   └── UndoActionType.cs (The kinds of actions the program records)
 ├── DataStructures/
-│   ├── Queue.cs
-│   ├── MaxHeap.cs
-│   ├── HashMap.cs
-│   └── Stack.cs
+│   ├── Node.cs (Node class. Used by stack and queueu)
+│   ├── Queue.cs    (Nurse waiting list)
+│   ├── MaxHeap.cs  (Doctor waiting list)
+│   ├── HashMap.cs  (Stores patient records by ID so we can look up)
+│   └── Stack.cs    (Stores undo records)
 ├── Algorithms/
-│   └── MergeSort.cs
+│   └── MergeSort.cs    (Sorts patinets for the dialy report from shortest to longest wait time)
 ├── Services/
-│   └── ERSystem.cs
+│   └── ERSystem.cs (Implements menu options)
 └── README.md
 
-## Development outline
-1. Patient class, menu, shared interfaces
-2. Implement and test each structure
-3. Connect structures to menu operations
-4. Edge cases, undo, priority ties
-5. README, testing, presentation
+
+
 
