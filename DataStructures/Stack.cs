@@ -29,6 +29,7 @@ public class UndoStack<T>
         if (top == null)
             throw new InvalidOperationException("Stack is empty.");
 
+        // Make next Node the top Node
         Node<T> temp = top;
         top = top.Next;
         temp.Next = null;

@@ -6,16 +6,22 @@ namespace ERCheckIn.Services;
 
 public class ERSystem
 {
+    // Create nurse's queue, doctor's max heap, patient's hash map, undo stack
     private CheckInQueue<Patient> nurseQueue = new();
     private MaxHeap doctorHeap = new();
     private HashMap<Patient> patients = new();
     private UndoStack<UndoAction> undoStack = new();
+     
+    // Simulated clock starting at zero
     private int currentTime = 0;
+
+    // Patinet IDs start at P101
     private int nextPatientId = 101;
 
     // Francisco Methods
-    public void CheckIn()
+    public void CheckIn()   // Check in a new patient
     {
+        // 1. Ask for patinet's name, age, and symptom
         Console.Write("Name: ");
         string? name = Console.ReadLine();
         if (name is null)
@@ -49,33 +55,44 @@ public class ERSystem
             return;
         }
 
+        // Assign ID
         string id = $"P{nextPatientId}";
 
+        // Create new patient
         Patient patient = new Patient(id, name, age, symptom, currentTime, nextPatientId);
 
+        // Add patient to the nurse's queue
         nurseQueue.Enqueue(patient);
+        // Add patient to HashMap
         patients.Set(id, patient);
+        // Add action to UndoStack
         undoStack.Push(new UndoAction(UndoActionType.CheckIn, patient));
 
+        // Advance patient ID for next patient
         nextPatientId++;
 
         Console.WriteLine($"Patient {id} checked in successfully.");
     }
 
     // O(log n)
-    public void CallNextPatient()
+    public void CallNextPatient() // Removes the highest-priority patient from the doctor's heap. 
     {
+        // Get patient form MaxHeap
         Patient? patient = doctorHeap.RemoveMax();
 
+        // if (heap is empty) print empty message
         if (patient == null)
         {
             Console.WriteLine("No patients waiting for doctor.");
             return;
         }
 
+        // Calculate how long patient waited
         patient.WaitMinutes = currentTime - patient.CheckInTime;
+        // Mark patient as seen
         patient.Status = PatientStatus.Seen;
 
+        // Print details
         Console.WriteLine("\nCalling next patient:");
         Console.WriteLine($"ID: {patient.Id}");
         Console.WriteLine($"Name: {patient.Name}");
@@ -88,19 +105,25 @@ public class ERSystem
     {
         // Skip actions involving patients already seen
         while (!undoStack.IsEmpty())
-        {
+        {   
+            // Get the top UndoAction from Stack
             UndoAction action = undoStack.Pop();
-            Patient patient = action.Patient;
 
+            // Get UndoAction patient info
+            Patient patient = action.Patient;
+            // If (patient status == seen) skip
             if (patient.Status == PatientStatus.Seen)
             {
                 Console.WriteLine($"Skipped {action.ActionType} for {patient.Id} (already seen).");
                 continue;
             }
 
+            
             switch (action.ActionType)
-            {
+            {   
+                // If (UndoActionType == CheckIn)
                 case UndoActionType.CheckIn:
+                    // To undo a check-in we must remove the patient from the nurse's queu and delete their record from the hash map. 
                     if (nurseQueue.PeekLast() != patient)
                     {
                         Console.WriteLine($"Cannot undo check-in for {patient.Id}: patient is no longer last in line.");
@@ -110,6 +133,7 @@ public class ERSystem
                     patients.Remove(patient.Id);
                     Console.WriteLine($"Check-in undone for {patient.Id}.");
                     return;
+                    // To undo a priority assignment we must remove the patient from the doctor's heap, restore their previous priority, and place them at the back of the nurse's queue. 
                 case UndoActionType.AssignPriority:
                     doctorHeap.Remove(patient.Id);
                     patient.Priority = action.PreviousPriority;
@@ -125,6 +149,8 @@ public class ERSystem
     // O(n log n)
     public void DailyReport()
     {
+        // HashMap Key = Patient.Id, Value = Patient
+        // List that holds patient's IDs
         List<string> keys = patients.Keys();
 
         if (keys.Count == 0)
@@ -132,18 +158,21 @@ public class ERSystem
             Console.WriteLine("No patients to report.");
             return;
         }
-
+        
+        // array for report
         Patient[] report = new Patient[keys.Count];
 
-        // Seen patients keep their final wait. Everyone else gets their
-        // wait so far, so the whole list can be sorted on one field.
+        // fill report with patients
         for (int i = 0; i < keys.Count; i++)
         {
+             // get patient details
             Patient patient = patients.Get(keys[i]);
 
+            // Seen patients keep their final wait. Everyone else gets their wait so far, so the whole list can be sorted on one field.
             if (patient.Status != PatientStatus.Seen)
                 patient.WaitMinutes = currentTime - patient.CheckInTime;
 
+            // fill report with patients
             report[i] = patient;
         }
 
@@ -158,8 +187,7 @@ public class ERSystem
             $"{patient.Status} | {patient.WaitMinutes} minutes");
         }
 
-        // The report is sorted, so the last patient found in each
-        // group has that group's longest wait.
+        // calculate patient count, average wait for patients who where seen, and longest waits for both groups
         int seenCount = 0;
         int totalSeenWait = 0;
         Patient? longestSeen = null;
@@ -175,6 +203,7 @@ public class ERSystem
             }
             else
             {
+                // report is sorted so longest wait should be the last
                 longestWaiting = patient;
             }
         }
